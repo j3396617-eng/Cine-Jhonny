@@ -1,1 +1,38 @@
 
+name: Build Cine Jhonny APKs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APKs
+        run: |
+          unzip -q Cine_Jhonny_proyecto_inicial.zip -d source
+          cd source/CineJhonny
+          gradle :phone:assembleDebug :tv:assembleDebug
+
+      - name: Save APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cine-Jhonny-APKs
+          path: |
+            source/CineJhonny/phone/build/outputs/apk/debug/*.apk
+            source/CineJhonny/tv/build/outputs/apk/debug/*.apk
+
